@@ -86,10 +86,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.subnets : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnets : (
         v.address_prefixes == null || (alltrue([for x in v.address_prefixes : length(x) > 0]))
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnets : (
+        v.service_endpoint == null || alltrue([for item in v.service_endpoint : (contains(["Microsoft.AzureActiveDirectory", "Microsoft.AzureCosmosDB", "Microsoft.CognitiveServices", "Microsoft.ContainerRegistry", "Microsoft.EventHub", "Microsoft.KeyVault", "Microsoft.ServiceBus", "Microsoft.Sql", "Microsoft.Storage", "Microsoft.Storage.Global", "Microsoft.Web"], item.service))])
+      )
+    ])
+    error_message = "must be one of: Microsoft.AzureActiveDirectory, Microsoft.AzureCosmosDB, Microsoft.CognitiveServices, Microsoft.ContainerRegistry, Microsoft.EventHub, Microsoft.KeyVault, Microsoft.ServiceBus, Microsoft.Sql, Microsoft.Storage, Microsoft.Storage.Global, Microsoft.Web"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnets : (
+        v.sharing_scope == null || (contains(["Tenant"], v.sharing_scope))
+      )
+    ])
+    error_message = "must be one of: Tenant"
   }
   validation {
     condition = alltrue([
@@ -110,6 +134,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.subnets : (
+        v.private_endpoint_network_policies == null || (contains(["Disabled", "Enabled", "NetworkSecurityGroupEnabled", "RouteTableEnabled"], v.private_endpoint_network_policies))
+      )
+    ])
+    error_message = "must be one of: Disabled, Enabled, NetworkSecurityGroupEnabled, RouteTableEnabled"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnets : (
         v.network_security_group_id_wo_version == null || (v.network_security_group_id_wo_version >= 1)
       )
     ])
@@ -123,6 +155,6 @@ EOT
     ])
     error_message = "must be at least 1"
   }
-  # Note: 15 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
