@@ -41,5 +41,15 @@ resource "azurerm_subnet" "subnets" {
       service            = service_endpoint.value.service
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
