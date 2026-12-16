@@ -116,7 +116,23 @@ EOT
         v.service_endpoint == null || alltrue([for item in v.service_endpoint : (contains(["Microsoft.AzureActiveDirectory", "Microsoft.AzureCosmosDB", "Microsoft.CognitiveServices", "Microsoft.ContainerRegistry", "Microsoft.EventHub", "Microsoft.KeyVault", "Microsoft.ServiceBus", "Microsoft.Sql", "Microsoft.Storage", "Microsoft.Storage.Global", "Microsoft.Web"], item.service))])
       )
     ])
-    error_message = "must be one of: Microsoft.AzureActiveDirectory, Microsoft.AzureCosmosDB, Microsoft.CognitiveServices, Microsoft.ContainerRegistry, Microsoft.EventHub, Microsoft.KeyVault, Microsoft.ServiceBus, Microsoft.Sql, Microsoft.Storage, Microsoft.Storage.Global, Microsoft.Web"
+    error_message = "must be one of: \"Microsoft.AzureActiveDirectory\", \"Microsoft.AzureCosmosDB\", \"Microsoft.CognitiveServices\", \"Microsoft.ContainerRegistry\", \"Microsoft.EventHub\", \"Microsoft.KeyVault\", \"Microsoft.ServiceBus\", \"Microsoft.Sql\", \"Microsoft.Storage\", \"Microsoft.Storage.Global\", \"Microsoft.Web\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnets : (
+        v.service_endpoint == null || alltrue([for item in v.service_endpoint : (item.network_identifier == null || (can(regex("^(/[^/]+/[^/]+)+$", item.network_identifier))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnets : (
+        v.service_endpoint_policy_ids == null || (alltrue([for x in v.service_endpoint_policy_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -124,7 +140,7 @@ EOT
         v.sharing_scope == null || (contains(["Tenant"], v.sharing_scope))
       )
     ])
-    error_message = "must be one of: Tenant"
+    error_message = "must be one of: \"Tenant\""
   }
   validation {
     condition = alltrue([
@@ -132,7 +148,15 @@ EOT
         v.delegation == null || alltrue([for item in v.delegation : (item.service_delegation.actions == null || (alltrue([for x in item.service_delegation.actions : contains(["Microsoft.Network/networkinterfaces/*", "Microsoft.Network/publicIPAddresses/join/action", "Microsoft.Network/publicIPAddresses/read", "Microsoft.Network/virtualNetworks/read", "Microsoft.Network/virtualNetworks/subnets/action", "Microsoft.Network/virtualNetworks/subnets/join/action", "Microsoft.Network/virtualNetworks/subnets/prepareNetworkPolicies/action", "Microsoft.Network/virtualNetworks/subnets/unprepareNetworkPolicies/action"], x)])))])
       )
     ])
-    error_message = "must be one of: Microsoft.Network/networkinterfaces/*, Microsoft.Network/publicIPAddresses/join/action, Microsoft.Network/publicIPAddresses/read, Microsoft.Network/virtualNetworks/read, Microsoft.Network/virtualNetworks/subnets/action, Microsoft.Network/virtualNetworks/subnets/join/action, Microsoft.Network/virtualNetworks/subnets/prepareNetworkPolicies/action, Microsoft.Network/virtualNetworks/subnets/unprepareNetworkPolicies/action"
+    error_message = "must be one of: \"Microsoft.Network/networkinterfaces/*\", \"Microsoft.Network/publicIPAddresses/join/action\", \"Microsoft.Network/publicIPAddresses/read\", \"Microsoft.Network/virtualNetworks/read\", \"Microsoft.Network/virtualNetworks/subnets/action\", \"Microsoft.Network/virtualNetworks/subnets/join/action\", \"Microsoft.Network/virtualNetworks/subnets/prepareNetworkPolicies/action\", \"Microsoft.Network/virtualNetworks/subnets/unprepareNetworkPolicies/action\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnets : (
+        v.ip_address_pool == null || (can(regex("^(/[^/]+/[^/]+)+$", v.ip_address_pool.id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -148,7 +172,15 @@ EOT
         v.private_endpoint_network_policies == null || (contains(["Disabled", "Enabled", "NetworkSecurityGroupEnabled", "RouteTableEnabled"], v.private_endpoint_network_policies))
       )
     ])
-    error_message = "must be one of: Disabled, Enabled, NetworkSecurityGroupEnabled, RouteTableEnabled"
+    error_message = "must be one of: \"Disabled\", \"Enabled\", \"NetworkSecurityGroupEnabled\", \"RouteTableEnabled\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnets : (
+        v.network_security_group_id_wo == null || (can(regex("^(/[^/]+/[^/]+)+$", v.network_security_group_id_wo)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -161,11 +193,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.subnets : (
+        v.route_table_id_wo == null || (can(regex("^(/[^/]+/[^/]+)+$", v.route_table_id_wo)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subnets : (
         v.route_table_id_wo_version == null || (v.route_table_id_wo_version >= 1)
       )
     ])
     error_message = "must be at least 1"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
